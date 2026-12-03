@@ -1,0 +1,16 @@
+test_01_health_and_docs (__main__.BackendIntegration.test_01_health_and_docs) ... ok
+test_02_save_sms_and_read (__main__.BackendIntegration.test_02_save_sms_and_read) ... ok
+test_03_demo_sms_and_url (__main__.BackendIntegration.test_03_demo_sms_and_url) ... ok
+test_04_validate_and_auth (__main__.BackendIntegration.test_04_validate_and_auth) ... ok
+test_05_owner_isolation (__main__.BackendIntegration.test_05_owner_isolation) ... ok
+test_06_idempotent_and_conflict (__main__.BackendIntegration.test_06_idempotent_and_conflict) ... ok
+test_07_concurrent_retries (__main__.BackendIntegration.test_07_concurrent_retries) ... ok
+test_08_history_pagination (__main__.BackendIntegration.test_08_history_pagination) ... ok
+test_09_analyze_saved_and_restart_persistence (__main__.BackendIntegration.test_09_analyze_saved_and_restart_persistence) ... ok
+test_10_remote_and_failure_rollback (__main__.BackendIntegration.test_10_remote_and_failure_rollback) ... ok
+test_11_pending_mode_then_analyze (__main__.BackendIntegration.test_11_pending_mode_then_analyze) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 5.327s
+
+OK

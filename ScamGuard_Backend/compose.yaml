@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-scamguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python setup_env.py first}
+      POSTGRES_DB: ${POSTGRES_DB:-scamguard}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-scamguard}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-scamguard}
+      ANALYZER_MODE: ${ANALYZER_MODE:-pending}
+      SMS_ANALYZER_URL: ${SMS_ANALYZER_URL:-}
+      URL_ANALYZER_URL: ${URL_ANALYZER_URL:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+volumes:
+  postgres_data:

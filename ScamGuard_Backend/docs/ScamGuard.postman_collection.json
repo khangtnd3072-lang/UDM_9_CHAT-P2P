@@ -1,0 +1,148 @@
+{
+  "info": {
+    "name": "ScamGuard Backend",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Kiểm tra PostgreSQL",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/ready",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "1. Đăng ký thiết bị",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/clients",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Đăng ký thành công\", () => pm.response.to.have.status(201));",
+              "if (pm.response.code === 201) { pm.collectionVariables.set(\"token\", pm.response.json().access_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Lưu SMS",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/sms",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"request_id\": \"{{$guid}}\",\n  \"text\": \"Tin nhắn thử nghiệm\",\n  \"sender\": \"TEST\"\n}"
+        }
+      }
+    },
+    {
+      "name": "3. Phân tích SMS",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/scans/sms",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"request_id\": \"{{$guid}}\",\n  \"text\": \"Trúng thưởng và cung cấp OTP\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4. Phân tích URL",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/v1/scans/url",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"request_id\": \"{{$guid}}\",\n  \"url\": \"https://example.test/verify-account\"\n}"
+        }
+      }
+    },
+    {
+      "name": "5. Xem lịch sử",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/v1/scans/history?limit=20",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
